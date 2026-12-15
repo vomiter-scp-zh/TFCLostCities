@@ -1,7 +1,7 @@
 package com.vomiter.tfclc.mixin.worldgen.remap;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import com.vomiter.tfclc.worldgen.remapper.LostCitiesGeneralRemapper;
+import com.vomiter.tfclc.worldgen.remapper.LostCitiesBlockRemapper;
 import mcjty.lostcities.worldgen.ChunkDriver;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelAccessor;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(value = ChunkDriver.class, remap = false)
-public abstract class ChunkDriver_TFCGeneralRemapMixin {
+public abstract class ChunkDriver_RemappingMixin {
     @Shadow
     @Final
     private BlockPos.MutableBlockPos current;
@@ -31,8 +31,7 @@ public abstract class ChunkDriver_TFCGeneralRemapMixin {
             argsOnly = true
     )
     private BlockState tfclc$remapBlock(BlockState state) {
-
-        return LostCitiesGeneralRemapper.remap(state, current, region);
+        return LostCitiesBlockRemapper.remapSurface(state, current, region);
     }
 
     @ModifyVariable(
@@ -41,7 +40,7 @@ public abstract class ChunkDriver_TFCGeneralRemapMixin {
             argsOnly = true
     )
     private BlockState tfclc$remapAdd(BlockState state) {
-        return LostCitiesGeneralRemapper.remap(state, current, region);
+        return LostCitiesBlockRemapper.remapSurface(state, current, region);
     }
 
     @ModifyVariable(
@@ -50,7 +49,7 @@ public abstract class ChunkDriver_TFCGeneralRemapMixin {
             argsOnly = true
     )
     private BlockState tfclc$remapSetBlock(BlockState state, @Local(argsOnly = true) BlockPos pos) {
-        return LostCitiesGeneralRemapper.remap(state, pos, region);
+        return LostCitiesBlockRemapper.remap(state, pos, region);
     }
 
     @ModifyVariable(
@@ -70,7 +69,7 @@ public abstract class ChunkDriver_TFCGeneralRemapMixin {
                 y,
                 primer.getPos().getMinBlockZ() + z
         );
-        return LostCitiesGeneralRemapper.remap(state, pos, region);
+        return LostCitiesBlockRemapper.remap(state, pos, region);
     }
 
     @ModifyVariable(
@@ -89,6 +88,6 @@ public abstract class ChunkDriver_TFCGeneralRemapMixin {
                 y,
                 primer.getPos().getMinBlockZ() + z
         );
-        return LostCitiesGeneralRemapper.remap(state, pos, region);
+        return LostCitiesBlockRemapper.remap(state, pos, region);
     }
 }

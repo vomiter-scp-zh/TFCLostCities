@@ -2,7 +2,7 @@ package com.vomiter.tfclc.mixin.postgen.loot;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.vomiter.tfclc.worldgen.remapper.LostCitiesGeneralRemapper;
+import com.vomiter.tfclc.worldgen.remapper.LostCitiesBlockRemapper;
 import mcjty.lostcities.worldgen.LostCityTerrainFeature;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -22,6 +22,6 @@ public abstract class LostCityTerrainFeature_LootContainerRemapMixin {
             )
     )
     private boolean tfclc$remapLootContainerBlock(WorldGenLevel world, BlockPos pos, BlockState state, int flags, Operation<Boolean> original) {
-        return original.call(world, pos, LostCitiesGeneralRemapper.remap(state, pos, world), flags);
+        return original.call(world, pos, LostCitiesBlockRemapper.remapGeneral(state, pos, world), flags);
     }
 }

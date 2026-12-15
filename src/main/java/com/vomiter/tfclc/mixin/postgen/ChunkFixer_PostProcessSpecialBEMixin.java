@@ -1,6 +1,10 @@
 package com.vomiter.tfclc.mixin.postgen;
 
-import com.vomiter.tfclc.TFCLostCities;
+import com.vomiter.tfclc.util.bookshelf.BookshelfFacingResolver;
+import net.dries007.tfc.common.blocks.wood.BookshelfBlock;
+import net.minecraft.core.Direction;
+import java.util.HashSet;
+import java.util.Set;
 import com.vomiter.tfclc.util.loot.LostCitiesLoot;
 import mcjty.lostcities.worldgen.lost.BuildingInfo;
 import com.vomiter.tfclc.util.bookshelf.LostCitiesBookshelves;
@@ -41,6 +45,14 @@ public abstract class ChunkFixer_PostProcessSpecialBEMixin {
             return;
         }
 
+        Set<BlockPos> shelves = new HashSet<>();
+        for (var entry : pending.entrySet()) {
+            if (entry.getValue() == PendingBlockEntityKind.FILLED_BOOKSHELF
+                    && level.getBlockState(entry.getKey()).getBlock() instanceof BookshelfBlock) {
+                shelves.add(entry.getKey());
+            }
+        }
+        Map<BlockPos, Direction> facings = BookshelfFacingResolver.resolve(level, shelves);
         for (Map.Entry<BlockPos, PendingBlockEntityKind> entry : pending.entrySet()) {
             BlockPos pos = entry.getKey();
             PendingBlockEntityKind kind = entry.getValue();
@@ -52,15 +64,13 @@ public abstract class ChunkFixer_PostProcessSpecialBEMixin {
                         LostCitiesLoot.scheduleContainer(level, pos);
                     }
                 }
-                case FILLED_BOOKSHELF -> tfclc$processBookshelf(level, pos);
+                case FILLED_BOOKSHELF -> {
+                    Direction facing = facings.get(pos);
+                    if (facing != null) LostCitiesBookshelves.initialize(level, pos, facing);
+                }
                 case LAVA_LAMP -> tfclc$processLamp(level, pos);
             }
         }
-    }
-
-    @Unique
-    private static void tfclc$processBookshelf(LevelAccessor level, BlockPos pos) {
-        LostCitiesBookshelves.initialize(level, pos);
     }
 
     @Unique
