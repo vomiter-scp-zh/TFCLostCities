@@ -3,6 +3,8 @@ package com.vomiter.tfclc.util.bookshelf;
 import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
 import net.dries007.tfc.common.blocks.wood.BookshelfBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -21,7 +23,7 @@ public final class LostCitiesBookshelves {
 
     private LostCitiesBookshelves() {}
 
-    public static void initialize(LevelAccessor level, BlockPos pos) {
+    public static void initialize(LevelAccessor level, BlockPos pos, Direction facing) {
         if (!(level.getBlockState(pos).getBlock() instanceof BookshelfBlock)) return;
         if (!(getOrCreate(level, pos) instanceof ChiseledBookShelfBlockEntity shelf)) return;
         if (shelf.getLevel() instanceof ServerLevel server) {
@@ -29,12 +31,12 @@ public final class LostCitiesBookshelves {
             // World generation may be visiting a chunk that is already live.
             server.getServer().execute(() -> {
                 if (!shelf.isRemoved() && server.getBlockEntity(target) == shelf) {
-                    fill(server, target, shelf);
+                    fill(server, target, shelf, facing);
                 }
             });
         } else {
             // Bookshelf.load only reads inventory NBT; it has no live-level callbacks.
-            fill(level, pos, shelf);
+            fill(level, pos, shelf, facing);
         }
     }
 
@@ -61,11 +63,11 @@ public final class LostCitiesBookshelves {
         return entity;
     }
 
-    private static void fill(LevelAccessor level, BlockPos pos, ChiseledBookShelfBlockEntity shelf) {
+    private static void fill(LevelAccessor level, BlockPos pos, ChiseledBookShelfBlockEntity shelf, Direction facing) {
         if (shelf.getPersistentData().getBoolean(INITIALIZED)) return;
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof BookshelfBlock)) return;
-        BlockState result = LostCitiesBookshelfFacingHelper.fixFacing(level, pos, state);
+        BlockState result = state.setValue(HorizontalDirectionalBlock.FACING, facing);
         if (shelf.isEmpty()) {
             long seed = (level instanceof ServerLevel server ? server.getSeed()
                     : level instanceof WorldGenRegion region ? region.getSeed() : 0L)

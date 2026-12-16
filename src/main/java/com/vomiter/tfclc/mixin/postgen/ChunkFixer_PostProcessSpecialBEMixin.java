@@ -13,7 +13,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
+import com.vomiter.tfclc.util.bookshelf.BookshelfFacingResolver;
+import net.dries007.tfc.common.blocks.wood.BookshelfBlock;
+import net.minecraft.core.Direction;
+import java.util.HashSet;
+import java.util.Set;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -35,6 +39,14 @@ public abstract class ChunkFixer_PostProcessSpecialBEMixin {
             return;
         }
 
+        Set<BlockPos> shelves = new HashSet<>();
+        for (var entry : pending.entrySet()) {
+            if (entry.getValue() == PendingBlockEntityKind.FILLED_BOOKSHELF
+                    && level.getBlockState(entry.getKey()).getBlock() instanceof BookshelfBlock) {
+                shelves.add(entry.getKey());
+            }
+        }
+        Map<BlockPos, Direction> facings = BookshelfFacingResolver.resolve(level, shelves);
         for (Map.Entry<BlockPos, PendingBlockEntityKind> entry : pending.entrySet()) {
             BlockPos pos = entry.getKey();
             PendingBlockEntityKind kind = entry.getValue();
@@ -46,15 +58,13 @@ public abstract class ChunkFixer_PostProcessSpecialBEMixin {
                         LostCitiesLoot.scheduleContainer(level, pos);
                     }
                 }
-                case FILLED_BOOKSHELF -> tfclc$processBookshelf(level, pos);
+                case FILLED_BOOKSHELF -> {
+                    Direction facing = facings.get(pos);
+                    if (facing != null) LostCitiesBookshelves.initialize(level, pos, facing);
+                }
                 case LAVA_LAMP -> LostCitiesLamps.schedule(level, pos);
             }
         }
-    }
-
-    @Unique
-    private static void tfclc$processBookshelf(LevelAccessor level, BlockPos pos) {
-        LostCitiesBookshelves.initialize(level, pos);
     }
 
 }

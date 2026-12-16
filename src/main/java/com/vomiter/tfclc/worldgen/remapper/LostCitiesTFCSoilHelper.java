@@ -18,7 +18,6 @@ import java.util.Map;
 
 public final class LostCitiesTFCSoilHelper {
     private static final Map<Block, SoilBlockType.Variant> BLOCK_TO_VARIANT = new IdentityHashMap<>();
-    private static final Map<Block, SoilBlockType> BLOCK_TO_TYPE = new IdentityHashMap<>();
     private static RandomSource randomSource;
 
     // 找不到鄰近 TFC soil 時的保底值
@@ -29,7 +28,6 @@ public final class LostCitiesTFCSoilHelper {
             for (var entry : TFCBlocks.SOIL.get(type).entrySet()) {
                 Block block = entry.getValue().get();
                 BLOCK_TO_VARIANT.put(block, entry.getKey());
-                BLOCK_TO_TYPE.put(block, type);
             }
         }
     }
@@ -75,8 +73,8 @@ public final class LostCitiesTFCSoilHelper {
         BlockState state = TFCBlocks.SOIL.get(targetType).get(variant).get().defaultBlockState();
 
         // TFC grass 預設 state 不一定立刻帶好連接資訊；這裡先手動補一次簡單的 neighbor shape
-        if (state.getBlock() instanceof ConnectedGrassBlock grass) {
-            state = updateConnectedGrassState(level, pos, state, grass);
+        if (state.getBlock() instanceof ConnectedGrassBlock) {
+            state = updateConnectedGrassState(level, pos, state);
         }
 
         return state;
@@ -110,7 +108,7 @@ public final class LostCitiesTFCSoilHelper {
         return BLOCK_TO_VARIANT.get(block);
     }
 
-    private static BlockState updateConnectedGrassState(LevelAccessor level, BlockPos pos, BlockState state, ConnectedGrassBlock grass) {
+    private static BlockState updateConnectedGrassState(LevelAccessor level, BlockPos pos, BlockState state) {
         // 模擬一個最小版的 neighbor 檢查，避免剛放下去時四側都 false
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockState neighbor = level.getBlockState(pos.relative(direction));
